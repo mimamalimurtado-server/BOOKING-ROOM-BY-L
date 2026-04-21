@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKIP Room Booking - Classic Notch Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* Loading Screen Animation */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #ffffff; /* Ganti ke putih agar logo terlihat jelas */
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .loader-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: logoEntrance 0.8s ease-out forwards;
+        }
+
+        @keyframes logoEntrance {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .loader-bar-container {
+            width: 200px;
+            height: 3px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-bar {
+            width: 0%;
+            height: 100%;
+            background: hwb(134 6% 27%); /* Warna Hijau Khas IKIP */
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: width 1.8s ease-in-out;
+        }
+
+        /* Initial State for Entrance Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Layer System */
+        #layer-1, #layer-2 {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transition: all 0.8s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        #layer-2 {
+            transform: translateY(100%);
+            z-index: 20;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .show-app #layer-1 {
+            transform: scale(0.9);
+            opacity: 0;
+            filter: blur(10px);
+        }
+
+        .show-app #layer-2 {
+            transform: translateY(0);
+        }
+
+        /* iPhone with Notch (Poni) HD Mockup */
+        .iphone-frame {
+            position: relative;
+            width: 320px;
+            height: 660px;
+            background: #121212;
+            border-radius: 54px;
+            padding: 12px;
+            box-shadow: 
+                0 0 0 2px #333,
+                0 0 0 5px #1a1a1a,
+                0 40px 80px -20px rgba(0,0,0,0.4);
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            opacity: 0;
+            transform: scale(0.8) rotate(-5deg);
+        }
+
+        .iphone-frame.ready {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .iphone-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 42px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #000;
+        }
+
+        /* Classic Notch (Poni) */
+        .iphone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 30px;
+            background: #000;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .notch-speaker {
+            width: 40px;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+        }
+
+        .notch-camera {
+            width: 8px;
+            height: 8px;
+            background: #111;
+            border-radius: 50%;
+            box-shadow: inset 0 0 2px #333;
+        }
+
+        /* App Inside iPhone */
+        .iphone-app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 50px 18px 40px 18px;
+            background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%);
+            scrollbar-width: none;
+        }
+
+        .iphone-app-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Float Animation */
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+            50% { transform: translateY(-15px) rotate(0.5deg); }
+        }
+
+        .iphone-card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        
+        .iphone-card:active {
+            transform: scale(0.97);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <img src="Logo IKIP.jpeg"Logo IKIP PGRI Bojonegoro" class="loader-logo">
+        <h2 class="text-slate-800 font-black tracking-[0.5em] text-xs mb-6">IKIP BOOKING SYSTEM</h2>
+        <div class="loader-bar-container">
+            <div class="loader-bar" id="loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- LAYER 1: LANDING & HP PONI HD -->
+    <section id="layer-1" class="flex flex-col md:flex-row items-center justify-center px-8 md:px-20 gap-16 bg-slate-50">
+        <div class="flex-1 max-w-xl space-y-8">
+            <div class="reveal inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100" style="transition-delay: 0.2s">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span class="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">Interactive Preview</span>
+            </div>
+            <h1 class="reveal text-6xl md:text-8xl font-black tracking-tighter leading-none" style="transition-delay: 0.4s">
+                IKIP PGRI Bojonegoro <br> <span class="text-emerald-500 italic">Booking Room.</span>
+            </h1>
+            <p class="reveal text-slate-500 text-lg leading-relaxed max-w-md" style="transition-delay: 0.6s">
+                Kelola pemesanan ruangan kampus dengan antarmuka yang bersih dan responsif. Silakan coba scroll pada perangkat di samping.
+            </p>
+            <div class="reveal" style="transition-delay: 0.8s">
+                <button onclick="toggleLayer()" class="group flex items-center gap-4 bg-black text-white pl-8 pr-2 py-2 rounded-full font-bold text-sm tracking-widest hover:bg-emerald-600 transition-all duration-300">
+                    MULAI EXPLORE
+                    <span class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/40 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-1 flex justify-center items-center py-10">
+            <!-- iPhone Frame with Notch (Poni) -->
+            <div id="iphone-main" class="iphone-frame">
+                <div class="iphone-inner">
+                    <!-- The Notch (Poni Layar) -->
+                    <div class="iphone-notch">
+                        <div class="notch-camera"></div>
+                        <div class="notch-speaker"></div>
+                    </div>
+                    
+                    <!-- Content inside iPhone - INDEPENDENT SCROLL -->
+                    <div class="iphone-app-content">
+                        <div class="flex justify-between items-center mb-6 pt-4">
+                            <h4 class="text-xl font-bold tracking-tight">IKIP.Book</h4>
+                            <div class="w-8 h-8 bg-emerald-600 rounded-xl flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7" stroke-width="2" stroke-linecap="round"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <!-- Mini Dashboard App -->
+                        <div class="iphone-card bg-emerald-600 text-white border-none shadow-lg shadow-emerald-100">
+                            <p class="text-[8px] font-bold opacity-60 mb-1 tracking-widest">STATUS HARI INI</p>
+                            <h5 class="text-lg font-bold">12 Ruang Terbuka</h5>
+                            <div class="mt-4 h-1 w-full bg-white/20 rounded-full">
+                                <div class="h-full w-2/3 bg-white rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="bg-white p-4 rounded-[20px] border border-slate-100 text-center">
+                                <p class="text-[18px] font-bold">4</p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase">Booking</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-[20px] border border-slate-100 text-center">
+                                <p class="text-[18px] font-bold">8</p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase">Tersedia</p>
+                            </div>
+                        </div>
+
+                        <p class="text-[10px] font-bold text-slate-400 mb-3 px-1 uppercase tracking-widest">Katalog Ruangan</p>
+
+                        <div class="iphone-card group">
+                            <div class="flex gap-3 items-center">
+                                <div class="w-10 h-10 bg-slate-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    <img src="Aula.jpeg" class="w-full h-full object-cover" alt="Lab Komputer">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-[11px]">Lab Komputer</div>
+                                    <div class="text-[9px] text-slate-400 italic">Lantai 2</div>
+                                </div>
+                                <div class="w-6 h-6 rounded-full bg-slate-50 flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="iphone-card">
+                            <div class="flex gap-3 items-center">
+                                <div class="w-10 h-10 bg-slate-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    <img src="Lab.jpeg" class="w-full h-full object-cover" alt="Aula Utama">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-[11px]">Aula Utama</div>
+                                    <div class="text-[9px] text-red-500 font-bold">Full Booked</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="iphone-card">
+                            <div class="flex gap-3 items-center">
+                                <div class="w-10 h-10 bg-slate-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    <img src="Meet.jpeg" class="w-full h-full object-cover" alt="Ruang Rapat">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-[11px]">Ruang Rapat A</div>
+                                    <div class="text-[9px] text-green-500 font-bold">Tersedia</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="h-12"></div>
+                    </div>
+
+                    <!-- Home Indicator -->
+                    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 bg-slate-200 rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LAYER 2: MAIN WEB APP -->
+    <section id="layer-2" class="custom-scrollbar">
+        <!-- Sticky Nav -->
+        <nav class="sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-100 flex justify-between items-center px-8 md:px-20 py-6 z-50">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="toggleLayer()">
+                <div class="w-10 h-10 overflow-hidden">
+                    <img src="Logo IKIP.jpeg" class="w-full h-full object-contain" alt="Logo Nav">
+                </div>
+                <div class="w-8 h-8 bg-black rounded-full flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </div>
+                <span class="font-bold text-sm">BACK</span>
+            </div>
+            <div class="flex gap-8 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+                <a href="#" class="text-black">Katalog</a>
+                <a href="#" class="hover:text-emerald-600 transition">Jadwal</a>
+                <a href="#" class="hover:text-emerald-600 transition">Akun</a>
+            </div>
+            <div class="w-8 h-8 bg-slate-100 rounded-full"></div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-8 md:px-20 py-16">
+            <div class="mb-16">
+                <h2 class="text-4xl font-black mb-2">Daftar Ruangan.</h2>
+                <p class="text-slate-400">Silakan pilih ruangan untuk melihat detail ketersediaan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Room Card 1 -->
+                <div class="group cursor-pointer">
+                    <div class="relative aspect-[4/3] bg-slate-100 rounded-[2.5rem] overflow-hidden mb-6 shadow-sm group-hover:shadow-xl transition-all duration-500">
+                        <img src="Aula.jpeg" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Lab Komputer C1">
+                        <div class="absolute inset-0 bg-emerald-900/40 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                            <button onclick="openBooking('Lab Komputer C1')" class="bg-white text-emerald-900 px-8 py-3 rounded-full font-bold text-xs">PILIH RUANG</button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold px-2">Lab Komputer C1</h3>
+                    <p class="text-slate-400 text-xs px-2 uppercase font-bold tracking-widest mt-1">Gedung Pascasarjana</p>
+                </div>
+
+                <!-- Room Card 2 -->
+                <div class="group cursor-pointer">
+                    <div class="relative aspect-[4/3] bg-slate-100 rounded-[2.5rem] overflow-hidden mb-6 shadow-sm group-hover:shadow-xl transition-all duration-500">
+                        <img src="Lab.jpeg" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Aula Sasana">
+                        <div class="absolute inset-0 bg-emerald-900/40 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                            <button onclick="openBooking('Aula Sasana')" class="bg-white text-emerald-900 px-8 py-3 rounded-full font-bold text-xs">PILIH RUANG</button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold px-2">Aula Sasana</h3>
+                    <p class="text-slate-400 text-xs px-2 uppercase font-bold tracking-widest mt-1">Gedung Pusat</p>
+                </div>
+
+                <!-- Room Card 3 -->
+                <div class="group cursor-pointer">
+                    <div class="relative aspect-[4/3] bg-slate-100 rounded-[2.5rem] overflow-hidden mb-6 shadow-sm group-hover:shadow-xl transition-all duration-500">
+                        <img src="Meet.jpeg" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Meeting Room A">
+                        <div class="absolute inset-0 bg-emerald-900/40 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                            <button onclick="openBooking('Meeting Room A')" class="bg-white text-emerald-900 px-8 py-3 rounded-full font-bold text-xs">PILIH RUANG</button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold px-2">Meeting Room A</h3>
+                    <p class="text-slate-400 text-xs px-2 uppercase font-bold tracking-widest mt-1">Perpustakaan Lt. 2</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="py-20 text-center border-t border-slate-50">
+            <div class="flex justify-center mb-4">
+               
+            <p class="text-[10px] font-bold text-slate-300 tracking-[0.5em] uppercase">IKIP PGRI BOJONEGORO - PENDIDIKAN TEKNOLOGI INFORMASI <br>
+                KELOMPOK 1 <br> 2026</p>
+        </footer>
+    </section>
+
+    <!-- Modal Booking -->
+    <div id="bookingModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeModal()"></div>
+        <div class="relative bg-white w-full max-w-md rounded-[3rem] p-10 shadow-2xl scale-95 opacity-0 transition-all duration-300">
+            <div class="mb-8 text-center">
+                <h3 class="text-2xl font-black mb-1">Buat Reservasi</h3>
+                <p id="roomNameDisplay" class="text-emerald-600 font-bold text-[10px] tracking-widest uppercase"></p>
+            </div>
+            <form id="bookingForm" class="space-y-4">
+                <input type="text" placeholder="Nama UKM / Organisasi" required class="w-full py-4 border-b border-slate-100 focus:border-emerald-600 outline-none transition font-medium text-sm">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="date" required class="w-full py-4 border-b border-slate-100 focus:border-emerald-600 outline-none transition font-medium text-sm">
+                    <input type="time" required class="w-full py-4 border-b border-slate-100 focus:border-emerald-600 outline-none transition font-medium text-sm">
+                </div>
+                <div class="pt-6">
+                    <button type="submit" class="w-full bg-emerald-600 text-white py-4 rounded-full font-bold text-xs tracking-widest hover:bg-emerald-700 transition shadow-lg shadow-emerald-100">SIMPAN RESERVASI</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[110] bg-emerald-600 text-white px-8 py-3 rounded-full font-bold text-[10px] tracking-widest opacity-0 translate-y-10 transition-all duration-500 pointer-events-none uppercase shadow-xl">
+        RESERVASI BERHASIL
+    </div>
+
+    <script>
+        // Entrance Animation Sequence
+        window.addEventListener('load', () => {
+            const loaderBar = document.getElementById('loader-bar');
+            const loader = document.getElementById('loader');
+            const iphone = document.getElementById('iphone-main');
+            const reveals = document.querySelectorAll('.reveal');
+
+            // 1. Fill loader bar
+            setTimeout(() => {
+                loaderBar.style.width = '100%';
+            }, 100);
+
+            setTimeout(() => {
+                // 2. Hide loader
+                loader.style.transform = 'translateY(-100%)';
+                document.body.style.overflow = 'auto';
+
+                // 3. Reveal elements
+                reveals.forEach(el => el.classList.add('active'));
+                
+                // 4. Reveal iPhone with bounce
+                setTimeout(() => {
+                    iphone.classList.add('ready');
+                    iphone.classList.add('float-anim');
+                }, 400);
+
+            }, 2000);
+        });
+
+        function toggleLayer() {
+            document.body.classList.toggle('show-app');
+            if (document.body.classList.contains('show-app')) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        const modal = document.getElementById('bookingModal');
+        const roomNameDisplay = document.getElementById('roomNameDisplay');
+        const toast = document.getElementById('toast');
+
+        function openBooking(name) {
+            roomNameDisplay.innerText = name;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.querySelector('.relative').classList.remove('scale-95', 'opacity-0');
+                modal.querySelector('.relative').classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.querySelector('.relative').classList.add('scale-95', 'opacity-0');
+            modal.querySelector('.relative').classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            closeModal();
+            toast.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+            this.reset();
+        });
+    </script>
+</body>
+</html>
